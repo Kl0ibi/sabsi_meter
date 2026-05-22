@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sabsi_meter
+      POSTGRES_USER: sabsi
+      POSTGRES_PASSWORD: sabsi
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://sabsi:sabsi@db:5432/sabsi_meter
+      PORT: 3001
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    depends_on:
+      - app
+    ports:
+      - "3001:80"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
